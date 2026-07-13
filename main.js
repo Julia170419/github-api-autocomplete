@@ -21,14 +21,19 @@ input.style.fontSize = '48px';
 inputContainer.insertAdjacentElement('afterbegin', input);
 
 // поиск
-
 function auto (userInput) {
     if (userInput === '' || userInput === null || userInput === undefined) {
         clearAutocomplete();
         return;
     }
     fetch(`https://api.github.com/search/repositories?q=${userInput}&per_page=5`)
-    .then(response => response.json())
+    .then(res => {
+        if (res.ok) {
+            return res.json();
+        } else {
+            throw new Error(`Ошибка ${res.status}: ${res.statusText}`);
+        }
+        })
     .then(data => {
         clearAutocomplete();
         createAutocomplete(data);
